@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';" />
+  <title>LemonExit — Offline Lemon Squeezy Shutdown CSV Auditor &amp; Real Fee Comparator</title>
+  <meta name="description" content="Lemon Squeezy stops payments &amp; renewals on March 31, 2027. Audit your Orders, Subscriptions, License Keys &amp; Affiliates CSVs 100% offline with no API keys — flag PayPal MRR at risk &amp; compare real migration fees." />
+  <meta property="og:title" content="LemonExit — Offline Lemon Squeezy Shutdown CSV Auditor &amp; Fee Comparator" />
+  <meta property="og:description" content="No API keys, zero data upload. Audit PayPal subscriptions, non-Stripe countries, license keys &amp; affiliates before Lemon Squeezy shuts down March 31, 2027." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LemonExit — Offline Lemon Squeezy CSV Auditor (March 31, 2027 Shutdown)" />
+  <meta name="twitter:description" content="Flag PayPal subscriptions, license keys &amp; affiliates Stripe Managed Payments won't migrate — 100% offline in your browser." />
+  <meta name="twitter:image" content="./og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LemonExit",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web (100% Client-Side Offline)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% offline browser CSV auditor and customizable fee comparator for merchants migrating off Lemon Squeezy before March 31, 2027."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When does Lemon Squeezy shut down payments and renewals?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Lemon Squeezy stopped new store sign-ups on Nov 16, 2026 and stops all payments and subscription renewals on March 31, 2027 with no extensions. Official docs recommend starting migration by mid-January 2027 (up to 8 weeks)." }
+      },
+      {
+        "@type": "Question",
+        "name": "What does Stripe Managed Payments NOT migrate automatically?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The official migration tool does not migrate PayPal subscriptions, license keys, affiliates, file delivery, storefront pages, or email marketing." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does LemonExit need my Lemon Squeezy API key or upload customer CSVs?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. LemonExit runs 100% locally in your browser with CSP connect-src 'self'. No API keys and zero customer data ever leave your computer." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #facc15;
+      --blue: #38bdf8;
+      --good: #34d399;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px;
+      background: linear-gradient(90deg, rgba(250,204,21,0.14), rgba(248,113,113,0.08));
+      margin-bottom: 24px; font-size: 0.9rem;
+    }
+    .cd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--accent); }
+    .badge { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .badge-free { background: rgba(56,189,248,0.15); color: var(--blue); border: 1px solid rgba(56,189,248,0.35); }
+    .badge-pro { background: rgba(52,211,153,0.15); color: var(--good); border: 1px solid rgba(52,211,153,0.4); }
+    .badge-offline { background: rgba(52,211,153,0.12); color: var(--good); border: 1px solid rgba(52,211,153,0.3); }
+    header h1 { font-size: clamp(1.7rem, 3.6vw, 2.45rem); margin: 0 0 10px; letter-spacing: -0.02em; }
+    header p { color: var(--muted); max-width: 820px; margin: 0 0 22px; font-size: 1.02rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 22px; }
+    .card h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+    .drop-zone {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 28px 18px; text-align: center;
+      cursor: pointer; background: rgba(15,23,42,0.6); transition: border-color 0.2s, background 0.2s;
+    }
+    .drop-zone.drag-over, .drop-zone:hover { border-color: var(--accent); background: rgba(250,204,21,0.05); }
+    .btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 16px 0; }
+    .metric { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .metric .label { font-size: 0.82rem; color: var(--muted); }
+    .metric .val { font-size: 1.45rem; font-weight: 800; margin: 4px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .metric .note { font-size: 0.78rem; color: var(--muted); }
+    .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input {
+      width: 100%; background: #0b1222; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.9rem;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill-danger { background: rgba(248,113,113,0.18); color: #fca5a5; }
+    .pill-warn { background: rgba(251,191,36,0.18); color: #fde68a; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(148,163,184,0.14); padding: 2px 5px; border-radius: 5px; }
+    footer { color: var(--muted); font-size: 0.84rem; margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <strong>Recommended Start (Mid-Jan 2027):</strong> <span id="cdStart" class="cd">…</span>
+        &nbsp;·&nbsp;
+        <strong>Payments &amp; Renewals Stop (Mar 31, 2027):</strong> <span id="cdEnd" class="cd">…</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge badge-offline">100% OFFLINE · NO API KEY</span>
+        <span id="proStatusBadge" class="badge badge-free">FREE RISK AUDIT</span>
+      </div>
+    </div>
+
+    <header>
+      <h1>LemonExit: Offline Lemon Squeezy CSV Auditor &amp; Real Fee Comparator</h1>
+      <p>
+        Lemon Squeezy stops all payments &amp; renewals on <strong>March 31, 2027</strong> (no extensions; official docs advise starting by mid-January for the ~8-week move). Stripe Managed Payments will <strong>not</strong> migrate PayPal subscriptions, license keys, affiliates, file delivery, or storefronts. Audit your exported CSVs 100% locally — zero API keys, zero data upload.
+      </p>
+    </header>
+
+    <!-- Section 1: Offline CSV Audit -->
+    <section class="card">
+      <h2>1. Audit Your Lemon Squeezy CSV Exports (Orders, Subscriptions, Licenses, Affiliates)</h2>
+      <p class="sub">Drop one or multiple CSV exports from your Lemon Squeezy dashboard. Everything stays in browser RAM (CSP <code>connect-src 'self'</code>).</p>
+      <div id="dropZone" class="drop-zone">
+        <strong>Drop Lemon Squeezy <code>.csv</code> exports here (Subscriptions, Orders, Customers, Licenses, Affiliates)</strong>
+        <p style="color:var(--muted); margin:6px 0 14px; font-size:0.88rem;">Auto-detects each file type by headers. Zero customer emails or keys leave your machine.</p>
+        <input id="csvInput" type="file" multiple accept=".csv" style="display:none;" />
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <span class="btn">Choose CSV Files</span>
+          <button id="loadSampleBtn" type="button" class="btn btn-primary">Load Realistic Store Sample</button>
+        </div>
+      </div>
+
+      <div id="auditPanel" style="display:none; margin-top:18px;">
+        <p id="filesSummary" style="color:var(--muted); font-size:0.86rem; margin:0;"></p>
+        <div class="results-grid">
+          <div class="metric">
+            <div class="label">PayPal MRR at Risk</div>
+            <div class="val" id="statPaypalMrr" style="color:var(--danger);">$0.00/mo</div>
+            <div class="note" id="statPaypalSub"></div>
+          </div>
+          <div class="metric">
+            <div class="label">Country Coverage MRR</div>
+            <div class="val" id="statCountryMrr" style="color:var(--warn);">$0.00/mo</div>
+            <div class="note" id="statCountrySub"></div>
+          </div>
+          <div class="metric">
+            <div class="label">License Keys (Manual Move)</div>
+            <div class="val" id="statLicenses">0</div>
+            <div class="note">Not carried by Stripe migration tool</div>
+          </div>
+          <div class="metric">
+            <div class="label">Affiliates &amp; Unpaid Payouts</div>
+            <div class="val" id="statAffiliates">0</div>
+            <div class="note">Must reconcile &amp; migrate manually</div>
+          </div>
+        </div>
+
+        <h3 style="margin:16px 0 6px; font-size:1.05rem;">Flagged Subscriptions &amp; Country Risks</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Risk Type</th><th>Subscriber</th><th>Plan / Detail</th><th>MRR</th><th>Action</th></tr>
+            </thead>
+            <tbody id="riskTableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+          <button id="exportLicensesBtn" type="button" class="btn btn-primary">Export Cleaned License Keys CSV (Pro)</button>
+          <button id="exportAffiliatesBtn" type="button" class="btn">Export Affiliate Reconciliation CSV (Pro)</button>
+          <button id="exportPaypalEmailBtn" type="button" class="btn">Export PayPal Re-Subscribe Outreach Kit (Pro)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Customizable Fee Comparator -->
+    <section class="card">
+      <h2>2. Real Migration Fee Comparison (Customizable Rates)</h2>
+      <p class="sub">Compares Lemon Squeezy (5% + $0.50) against Stripe Managed Payments (1.5% migrated promo thru Dec 1, 2027 / 3.5% standard + Stripe processing) and any custom alternatives you enter below — no hardcoded third-party guesses. Monthly volume: <strong id="grossVolLabel"></strong>.</p>
+      <div class="grid-inputs">
+        <div class="field"><label for="feeTxCount">Monthly Transactions</label><input id="feeTxCount" type="number" min="1" value="200" /></div>
+        <div class="field"><label for="feeAvgOrder">Avg Order Value ($)</label><input id="feeAvgOrder" type="number" step="0.5" min="1" value="29.00" /></div>
+        <div class="field"><label for="stripeProcPct">Stripe Processing %</label><input id="stripeProcPct" type="number" step="0.1" value="2.9" /></div>
+        <div class="field"><label for="stripeProcFix">Stripe Processing Fixed ($)</label><input id="stripeProcFix" type="number" step="0.05" value="0.30" /></div>
+      </div>
+      <div class="grid-inputs">
+        <div class="field"><label for="alt1Name">Alternative A Name</label><input id="alt1Name" type="text" value="Alt MoR A" /></div>
+        <div class="field"><label for="alt1Pct">Alt A Rate (%)</label><input id="alt1Pct" type="number" step="0.1" value="5.0" /></div>
+        <div class="field"><label for="alt1Fix">Alt A Fixed ($)</label><input id="alt1Fix" type="number" step="0.05" value="0.50" /></div>
+        <div class="field"><label for="alt2Name">Alternative B Name</label><input id="alt2Name" type="text" value="Alt MoR B" /></div>
+        <div class="field"><label for="alt2Pct">Alt B Rate (%)</label><input id="alt2Pct" type="number" step="0.1" value="4.0" /></div>
+        <div class="field"><label for="alt2Fix">Alt B Fixed ($)</label><input id="alt2Fix" type="number" step="0.05" value="0.40" /></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Platform / Tier</th><th>Fee Formula</th><th>Monthly Fees</th><th>Effective %</th><th>vs Lemon Squeezy</th></tr>
+          </thead>
+          <tbody id="feeTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Pro Unlock -->
+    <section class="card">
+      <h2>3. Unlock LemonExit Pro (<span data-pro-price>$24</span> One-Time Lifetime)</h2>
+      <p class="sub">Export cleaned License Keys CSV (exact original key strings preserved), Affiliate Payout Reconciliation CSV, and PayPal Subscriber Re-Subscription Outreach Kit — 100% offline forever.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <a data-pro-link href="https://soldevtools.sell.app" target="_blank" rel="noopener" class="btn btn-primary">Buy Lifetime Key on SellApp (<span data-pro-price>$24</span>)</a>
+        <input id="licenseKeyInput" type="text" placeholder="Paste SellApp license key…" style="background:#0b1222;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 12px;min-width:230px;" />
+        <button id="unlockProBtn" type="button" class="btn">Unlock Pro Locally</button>
+      </div>
+    </section>
+
+    <footer>
+      LemonExit runs 100% client-side with CSP <code>connect-src 'self'</code>. Dates &amp; baseline rates verified from Lemon Squeezy's official shutdown announcement &amp; migration FAQ (Mar 31, 2027 shutdown; Stripe Managed Payments 1.5% promo thru Dec 1, 2027, 3.5% standard + processing).
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
