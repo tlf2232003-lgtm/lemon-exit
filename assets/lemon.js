@@ -333,7 +333,7 @@
   }
 
   // --- Browser UI ---
-  const state = { audit: null, isPro: false, activeTab: 'risks' };
+  const state = { audit: null, isPro: (typeof window !== "undefined" && !!window.LEMON_EXIT_CONFIG && window.LEMON_EXIT_CONFIG.offlinePro === true), activeTab: 'risks' };
   const $ = (id) => document.getElementById(id);
 
   function updateCountdown() {
@@ -347,10 +347,6 @@
 
   function applyAffiliates() {
     const aff = global.AFFILIATES || {};
-    if (aff.pro_pack && $('link-pro-pack')) {
-      $('link-pro-pack').href = aff.pro_pack.url;
-      $('link-pro-pack').textContent = aff.pro_pack.cta;
-    }
   }
 
   function esc(s) {
@@ -549,16 +545,6 @@
     $('btn-dl-pp-csv').addEventListener('click', () => { if (state.audit) downloadBlob('lemonexit-paypal-subscribers.csv', buildPayPalOutreachCSV(state.audit.paypalSubs, state.isPro), 'text/csv;charset=utf-8'); });
     $('btn-dl-pp-md').addEventListener('click', () => { if (state.audit) downloadBlob('lemonexit-paypal-outreach-templates.md', buildPayPalEmailMarkdown(state.audit.paypalSubs), 'text/markdown'); });
 
-    $('btn-unlock-pro').addEventListener('click', () => {
-      const code = ($('pro-key-input').value || '').trim().toUpperCase();
-      if (/^LEMON-PRO-[A-Z0-9]{4,}$/.test(code)) {
-        state.isPro = true;
-        $('pro-status').textContent = 'Pro unlocked locally! Full CSV/JSON exports enabled.';
-        if (state.audit) renderAudit();
-      } else {
-        $('pro-status').textContent = 'Invalid format. Expected LEMON-PRO-XXXX from your SellApp receipt.';
-      }
-    });
   }
 
   applyAffiliates();
@@ -566,3 +552,34 @@
   updateCountdown();
   renderCalculator();
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;(function () {
+  function renderProPurchase() {
+    var cfg = window.LEMON_EXIT_CONFIG || {};
+    var box = document.getElementById("pro-purchase");
+    if (!box) return;
+    var price = cfg.proPriceLabel || ("$" + (cfg.proPriceUsd || cfg.priceUsd));
+    if (!/one[ -]?time/i.test(price)) price += " one-time";
+    document.getElementById("pro-purchase-price").textContent = price;
+    var target = document.getElementById("pro-checkout");
+    target.textContent = "";
+    var url = typeof cfg.checkoutUrl === "string" ? cfg.checkoutUrl.trim() : "";
+    if (url && /^https:\/\//i.test(url)) {
+      var link = document.createElement("a");
+      link.id = "pro-get-link";
+      link.className = "btn";
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Get Pro";
+      target.appendChild(link);
+    } else {
+      target.textContent = "Coming soon on SellApp";
+    }
+    if (cfg.offlinePro === true) {
+      target.textContent = "You are using the Pro offline package.";
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderProPurchase);
+  else renderProPurchase();
+})();

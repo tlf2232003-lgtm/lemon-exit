@@ -6,7 +6,7 @@
     priceUsd: 24,
     checkoutUrl: "https://soldevtools.sell.app"
   };
-  let isPro = localStorage.getItem("lemonexit_pro_unlocked") === "1";
+  let isPro = (typeof window !== "undefined" && !!window.LEMON_EXIT_CONFIG && window.LEMON_EXIT_CONFIG.offlinePro === true);
 
   // Standard ISO-2 countries commonly needing Stripe Managed Payments coverage verification
   const VERIFY_STRIPE_COUNTRIES = new Set([
@@ -406,17 +406,6 @@
     loadSampleStore();
   });
 
-  document.getElementById("unlockProBtn").addEventListener("click", () => {
-    const key = (document.getElementById("licenseKeyInput").value || "").trim();
-    if (key.length >= 8 && /^[A-Za-z0-9\-_]+$/.test(key)) {
-      isPro = true;
-      localStorage.setItem("lemonexit_pro_unlocked", "1");
-      applyConfig();
-      alert("LemonExit Pro unlocked locally! All CSV & PayPal outreach exports are now enabled.");
-    } else {
-      alert("Please enter a valid SellApp license key (8+ alphanumeric characters).");
-    }
-  });
 
   runFeeComparison();
 })();
